@@ -3,45 +3,31 @@ package com.example.studentrecords
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.example.studentrecords.data.AppDatabase
+import com.example.studentrecords.data.StudentRepository
+import com.example.studentrecords.ui.StudentViewModel
+import com.example.studentrecords.ui.navigation.AppNav
 import com.example.studentrecords.ui.theme.StudentRecordsTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            StudentRecordsTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+        val db = AppDatabase.getDatabase(applicationContext)
+        val repository = StudentRepository(db.studentDao())
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return StudentViewModel(repository) as T
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    StudentRecordsTheme {
-        Greeting("Android")
+        val viewModel: StudentViewModel by viewModels { factory }
+        setContent {
+            StudentRecordsTheme {
+                AppNav(viewModel = viewModel)
+            }
+        }
     }
 }
